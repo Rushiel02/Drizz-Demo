@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+visio/
+
+# Node
+node_modules/
+build/
+
+# n8n
+.n8n/
+
+# Env
+.env
