@@ -1,132 +1,143 @@
 # 🚀 Drizz AI Automation Project
 
 ## 📌 Overview
-This project demonstrates an integrated experience for automating tasks that stretch across a **desktop-only app** and a **mobile-only app**. It combines **Vision AI**, **LLMs**, and **workflow automation** to create seamless cross-platform experiences.
+This project demonstrates an integrated AI automation system that connects desktop and mobile applications. It combines **LLM content generation**, **VLM screen analysis**, and **mobile automation** to create Instagram posts automatically from research queries.
 
-### 🎯 Core Use Case: Research Generation + Social Media Posting
-- **Input**: Research query on desktop app
-- **Processing**: LLM generates content, VLM guides mobile automation  
-- **Output**: Automated Instagram post with real-time progress tracking
-
----
-
-## 🏗️ Architecture Components
-
-### **Desktop App** (React + Tailwind CSS)
-- Real-time workflow progress tracking
-- Research query input and content generation
-- Live status updates via polling
-
-### **Backend** (FastAPI + Python)
-- **LLM Integration**: Anthropic Claude for content generation
-- **VLM Integration**: Claude Vision for Instagram UI detection  
-- **Mobile Automation**: ADB-based Android device control
-- **Real-time Tracking**: In-memory workflow status management
-
-### **Mobile Automation** (Python + ADB)
-- Instagram app automation with retry logic
-- Coordinate fallback system for reliability
-- VLM-validated screen state verification
+### 🎯 User Flow
+1. **Input**: Enter research query in desktop app
+2. **Processing**: LLM generates Instagram-ready content
+3. **Automation**: Mobile automation posts content to Instagram
+4. **Tracking**: Real-time progress updates throughout the process
 
 ---
 
-# 📂 Project Structure (Updated)
+# 📂 Project Structure
 
 ```
 Drizz-demo/
+├── README.md
+├── .gitignore
 │
-├── README.md                                        # Project documentation
-├── package-lock.json                               # Root package lock
-│
-├── automation/                                     # 🤖 Mobile automation
-│   └── scripts/
-│       ├── mobile_automation.py                   # ✨ Updated with retry logic
-│       └── __init__.py
-│
-├── backend/                                        # 🔧 FastAPI backend
+├── backend/                                        # FastAPI backend
 │   ├── requirements.txt
+│   ├── .env.template
 │   ├── app/
 │   │   ├── __init__.py
 │   │   ├── config.py                               # Environment configuration
 │   │   ├── main.py                                 # FastAPI entry point
-│   │   ├── routes/                                 # 🛣️ API endpoints
+│   │   ├── dspy_modules.py                         # DSPy integration
+│   │   ├── routes/                                 # API endpoints
 │   │   │   ├── __init__.py
 │   │   │   ├── automation.py
-│   │   │   ├── llm.py                              # ✨ Real-time workflow tracking
-│   │   │   ├── vlm.py
-│   │   │   └── workflow.py
-│   │   ├── services/                               # 🧠 Core services
-│   │   │   ├── __init__.py
-│   │   │   ├── llm_service.py
-│   │   │   ├── vlm_service.py                      # Original VLM service
-│   │   │   ├── vlm_service_updated.py              # ✨ Lightweight Instagram detection
-│   │   │   └── workflow_updated.py                 # ✨ Timeout handling
-│   │   └── utils/
-│   │       └── __init__.py
+│   │   │   ├── instagram.py
+│   │   │   ├── llm.py                              # LLM workflow routes
+│   │   │   ├── vlm.py                              # Vision analysis routes
+│   │   │   └── workflow.py                         # n8n workflow routes
+│   │   └── services/                               # Core services
+│   │       ├── __init__.py
+│   │       ├── llm_service.py                      # Content generation
+│   │       ├── vlm_service.py                      # Screen analysis
+│   │       ├── instagram_automation_validated.py   # Instagram automation
+│   │       └── mobile_automation_direct.py         # Mobile device control
 │   ├── temp_screenshots/                           # Screenshot storage
-│   └── visio/                                      # Python virtual environment
+│   └── tests/                                      # Test scripts
 │
-├── desktop-app/                                    # 💻 React frontend
-│   ├── package.json                                # ✨ Added proxy configuration
+├── desktop-app/                                    # React frontend
+│   ├── package.json
 │   ├── package-lock.json
-│   ├── postcss.config.js
 │   ├── tailwind.config.js
+│   ├── postcss.config.js
 │   ├── public/
-│   │   ├── favicon.ico
-│   │   ├── index.html
-│   │   ├── manifest.json
-│   │   └── robots.txt
+│   │   └── index.html
 │   └── src/
-│       ├── App.css
-│       ├── App.jsx
-│       ├── api.js                                  # API communication functions
-│       ├── index.css
+│       ├── App.jsx                                 # Main React component
+│       ├── MinimalWorkflow.jsx                     # Workflow interface
+│       ├── api.js                                  # API communication
 │       ├── index.js
-│       ├── MinimalWorkflow.jsx                     # ✨ Real-time progress tracking
-│       ├── VLMTester.jsx
-│       ├── reportWebVitals.js
-│       └── components/
+│       ├── index.css
+│       └── App.css
 │
-└── n8n-flows/                                      # 🔄 Workflow automation (cleaned)
+└── n8n-flows/                                      # n8n workflow definitions
     ├── .gitkeep
-    ├── README.md
-    └── main-research-to-social-workflow-FINAL.json # Main workflow only
+    └── main-research-to-social-workflow-FINAL.json
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Setup Instructions
 
-### **1. Backend Setup**
+### **Prerequisites**
+- Python 3.8+ installed
+- Node.js 16+ and npm installed
+- Android Debug Bridge (ADB) installed
+- Anthropic API key
+- Android device with USB debugging enabled
+
+### **1. Clone Repository**
+```bash
+git clone <repository-url>
+cd Drizz-demo
+```
+
+### **2. Backend Setup**
 ```bash
 cd backend
+
+# Create virtual environment (recommended)
+python -m venv venv
+
 # Activate virtual environment
-.\visio\Scripts\activate  # Windows
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies
 pip install -r requirements.txt
 
-# Set environment variables
-export ANTHROPIC_API_KEY="your_anthropic_key"
+# Create environment file
+cp .env.template .env
+# Edit .env file with your API keys
 
-# Start backend server  
+# Start backend server
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### **2. Frontend Setup**
+### **3. Frontend Setup**
 ```bash
 cd desktop-app
+
+# Install dependencies
 npm install
-npm start  # Starts on http://localhost:3000
+
+# Start development server
+npm start
+# Application will open at http://localhost:3000
 ```
 
-### **3. Mobile Device Setup**
+### **4. Mobile Device Setup**
 ```bash
-# Enable USB debugging on Android device
-# Connect device via USB
+# Enable Developer Options and USB Debugging on Android device
+# Connect device via USB cable
 
 # Verify ADB connection
 adb devices
+# Should show your device in the list
 
-# Launch Instagram app manually first time
+# Install and login to Instagram app on device
+# Launch Instagram manually once to ensure it's ready
+```
+
+### **5. n8n Integration (Optional)**
+```bash
+# Install n8n globally
+npm install n8n -g
+
+# Start n8n
+n8n start
+# Access at http://localhost:5678
+
+# Import workflow from n8n-flows/main-research-to-social-workflow-FINAL.json
 ```
 
 ---
@@ -205,9 +216,59 @@ OCR_LANGUAGES=en
 
 ---
 
-## 📱 Mobile Requirements
+## 🏃 Running the Project
 
+### **Start All Services**
+
+1. **Terminal 1 - Backend:**
+```bash
+cd backend
+venv\Scripts\activate  # Windows
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+2. **Terminal 2 - Frontend:**
+```bash
+cd desktop-app
+npm start
+```
+
+3. **Terminal 3 - n8n (Optional):**
+```bash
+n8n start
+```
+
+### **Using the Application**
+
+1. Open browser to `http://localhost:3000`
+2. Enter a research query (e.g., "AI automation trends 2024")
+3. Click "Start Workflow" 
+4. Monitor real-time progress updates
+5. View generated content and automation results
+
+### **Verification Steps**
+
+- **Backend Health**: Visit `http://localhost:8000/docs` for API documentation
+- **Device Connection**: Run `adb devices` to verify mobile connection
+- **Instagram Ready**: Ensure Instagram app is logged in and accessible
+
+---
+
+## 📱 Requirements
+
+### **System Requirements**
+- **OS**: Windows 10/11, macOS, or Linux
+- **Python**: 3.8 or higher
+- **Node.js**: 16.0 or higher
+- **RAM**: 4GB minimum, 8GB recommended
+- **Storage**: 2GB free space
+
+### **Mobile Requirements**
 - **Android device** with USB debugging enabled
 - **Instagram app** installed and logged in
 - **ADB drivers** installed on development machine
-- **USB connection** between device and computer
+- **USB cable** for device connection
+
+### **API Keys Required**
+- **Anthropic API Key** (for LLM and VLM services)
+- **Optional**: OpenAI API key for alternative LLM support
