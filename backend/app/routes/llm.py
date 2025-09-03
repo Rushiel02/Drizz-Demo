@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from app.services.llm_service import get_llm_response, get_service_status as get_llm_service_status, get_instagram_caption
-from app.services.workflow_updated import run_instagram_automation_with_timeout
+from app.services.instagram_automation_validated import post_to_instagram
 import asyncio
 import uuid
 import time
@@ -118,7 +118,7 @@ async def start_instagram_posting(request: InstagramWorkflowRequest):
                 print(f"[INFO] Full content ({len(llm_content)} chars) stored for UI, using short caption ({len(instagram_caption)} chars) for posting")
                 
                 # Use SHORT caption for Instagram automation instead of full content
-                automation_result = await run_instagram_automation_with_timeout(instagram_caption, timeout=300)
+                automation_result = await asyncio.to_thread(post_to_instagram, instagram_caption)
                 workflow_status_store[wid]["workflow_result"] = automation_result
 
                 if automation_result.get("success"):

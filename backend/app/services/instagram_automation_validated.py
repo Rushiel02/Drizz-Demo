@@ -301,13 +301,13 @@ class InstagramAutomation:
     def _validate_caption_screen_with_vlm(self, screenshot_path: str) -> Dict[str, Any]:
         """Use VLM to validate we're on the caption screen"""
         try:
-            from app.services.vlm_service_updated import Anthropic
+            import anthropic
             import base64
             
             if not os.path.exists(screenshot_path):
                 return {"success": False, "error": "Screenshot not found"}
             
-            client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+            client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
             
             with open(screenshot_path, "rb") as img:
                 image_data = base64.b64encode(img.read()).decode('utf-8')
@@ -340,13 +340,13 @@ class InstagramAutomation:
     def _validate_post_success_with_vlm(self, screenshot_path: str) -> Dict[str, Any]:
         """Use VLM to validate post was successfully shared"""
         try:
-            from app.services.vlm_service_updated import Anthropic
+            import anthropic
             import base64
             
             if not os.path.exists(screenshot_path):
                 return {"success": False, "error": "Screenshot not found"}
             
-            client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+            client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
             
             with open(screenshot_path, "rb") as img:
                 image_data = base64.b64encode(img.read()).decode('utf-8')
@@ -579,20 +579,21 @@ def get_instagram_automation_status() -> Dict[str, Any]:
 
 # VLM Integration for enhanced verification (optional)
 def verify_instagram_step_with_vlm(screenshot_path: str, step_name: str) -> Dict[str, Any]:
-    """Optional VLM verification of automation steps"""
+    """Optional VLM verification of automation steps using working VLM service"""
     try:
-        from app.services.vlm_service_updated import is_instagram_post_creation_screen
+        from app.services.vlm_service import vlm_service
         
         if not os.path.exists(screenshot_path):
             return {"success": False, "error": "Screenshot not found"}
         
-        analysis = is_instagram_post_creation_screen(screenshot_path)
+        # Use the working VLM service for Instagram screen analysis
+        analysis = vlm_service.analyze_instagram_screen(screenshot_path)
         
         return {
             "success": True,
             "step_verified": step_name,
-            "vlm_analysis": analysis.get("reason", "No analysis provided"),
-            "confidence": 0.8 if analysis.get("is_post_creation") else 0.2
+            "vlm_analysis": analysis.get("vlm_analysis", {}).get("analysis", "No analysis provided"),
+            "confidence": 0.8 if analysis.get("vlm_analysis", {}).get("success") else 0.2
         }
         
     except Exception as e:
